@@ -1,6 +1,6 @@
 ---
 title: "Perfiles de expresión genética del cáncer de mama"
-author: "Claudia Frías Cabello , María Mateos Guerra, María Pérez-Borbujo Mohedo y Lucía Dominguez Chamizo"
+author: "Claudia Frías Cabello , María Mateos Guerra, María Pérez-Borbujo Mohedo y Lucía Domínguez Chamizo"
 date: "`r Sys.Date()`"
 output: 
   html_document:
@@ -31,6 +31,7 @@ body{background-color: #FADADD; /*Color de fondo de toda la página */
 knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
 ```
 
+<!-- Colores de títulos, líneas horizontales y líneas de las tablas -->
 
 <style>
 h1, h2, h3, h4 {
@@ -38,7 +39,23 @@ h1, h2, h3, h4 {
 }
 </style>
 
----
+
+<style>
+hr {
+  border-color: darkmagenta;
+}
+
+</style>
+
+
+
+<style>
+table th, table td {
+  border-color: darkgray !important;
+}
+</style>
+
+
 
 # Introducción
 
@@ -58,6 +75,8 @@ Comprender cómo se relacionan estas firmas de expresión génica y las mutacion
 </center>
 
 <br><br><br><br>
+
+---
 
 # Materiales y métodos
 
@@ -134,6 +153,8 @@ datatable(
 )
 ```
 
+
+---
 
 # Análisis e hipótesis
 
@@ -513,7 +534,7 @@ El objetivo de esta hipótesis era determinar si los subtipos moleculares **Basa
 En conjunto, los resultados obtenidos respaldan nuestra hipótesis inicial, ya que el grupo formado por los subtipos **Basal-like** y **HER2-enriched** presenta características tumorales asociadas a una **mayor agresividad** en comparación con el grupo **Luminal A** y **Luminal B**. En concreto, este grupo muestra un tamaño tumoral medio superior y existen diferencias estadísticamente significativas en la distribución del estadio tumoral y del grado histológico entre ambos grupos.
 Por tanto, los resultados sugieren una asociación entre el subtipo molecular y determinadas características relacionadas con la agresividad tumoral.
 
-
+---
 
 
 ## Hipótesis 2
@@ -796,10 +817,16 @@ En conjunto, los resultados apoyan que cada subtipo tiene un perfil génico prop
 ### Conclusión 
 Tras analizar los resultados, podemos observar que los distintos subtipos de cáncer de mama presentan diferencias tanto en los receptores hormonales como en la expresión de los genes estudiados. Los subtipos luminales destacan por la presencia de receptores hormonales, mientras que **HER2-enriched** presenta una mayor expresión de **ERBB2**. También se aprecian diferencias en genes como **CCNE1** y **GATA3**. Por tanto, podemos decir que cada subtipo molecular tiene unas características propias, lo que confirma nuestra hipótesis inicial.
 
+
+---
+
 ## Hipótesis 3
 
 [La frecuencia de mutaciones en **TP53** y **PIK3CA** varía según el subtipo molecular del cáncer de mama: las mutaciones en TP53 son más frecuentes en los tumores **Basal-like** y **HER2-enriched**, mientras que las mutaciones en PIK3CA predominan en los subtipos **Luminal A** y **Luminal B**.]{style="font-size:15px"}
 
+- **Hipótesis nula (H0)**: no existe asociación entre la presencia de mutaciones en TP53 o PIK3CA y el subtipo molecular del cáncer de mama.
+
+- **Hipótesis alternativa (H1)**: existe asociación entre la presencia de mutaciones en TP53 o PIK3CA y el subtipo molecular del cáncer de mama.
 
 
 <!-- Cambio el nombre de una de mis variables -->
@@ -849,9 +876,6 @@ library(ggplot2)
 library(dplyr)
 ```
 
-- **Hipótesis nula (H0)**: no existe asociación entre la presencia de mutaciones en TP53 o PIK3CA y el subtipo molecular del cáncer de mama.
-
-- **Hipótesis alternativa (H1)**: existe asociación entre la presencia de mutaciones en TP53 o PIK3CA y el subtipo molecular del cáncer de mama.
 
 
 
@@ -972,15 +996,12 @@ chi_pik3ca
 
 <!-- #### Conclusión del análisis estadístico -->
 
-Las pruebas de Chi-cuadrado dan lugar a los siguientes resultados:
+Resultados de Chi-cuadrado para ambos genes:
 
 - **TP53:** el p valor obtenido es **`r chi_tp53$p.value`**.
-  Como es `r ifelse(chi_tp53$p.value < 0.05, "menor", "mayor o igual")` que 0,05, `r ifelse(chi_tp53$p.value < 0.05, "se rechaza", "no se rechaza")` H0.
-  Por tanto, `r ifelse(chi_tp53$p.value < 0.05, "existe", "no existe")` una asociación estadísticamente significativa entre las mutaciones de TP53 y el subtipo molecular.
-
+ 
 - **PIK3CA:** el p-valor obtenido es **`r chi_pik3ca$p.value`**.
-  Como es `r ifelse(chi_pik3ca$p.value < 0.05, "menor", "mayor o igual")` que 0,05, `r ifelse(chi_pik3ca$p.value < 0.05, "se rechaza", "no se rechaza")` H0.
-  Por tanto, `r ifelse(chi_pik3ca$p.value < 0.05, "existe", "no existe")` una asociación estadísticamente significativa entre las mutaciones de PIK3CA y el subtipo molecular.
+ 
 
 ### Representación gráfica
 
@@ -1007,6 +1028,11 @@ ggplot(grafico_tp53, aes(x = Subtipo, y = Porcentaje)) +
        y = "Pacientes con mutación (%)")
 ```
 
+
+
+
+
+
 #### PIK3CA
 
 ```{r echo=FALSE, fig.cap="Figura 4. Porcentaje de pacientes con mutación en el gen PIK3CA. Se muestra una comparación entre subtipos moleculares."}
@@ -1028,6 +1054,20 @@ ggplot(grafico_pik3ca, aes(x = Subtipo, y = Porcentaje)) +
        y = "Pacientes con mutación (%)")
 ```
 
+
+
+
+
+
+### Conclusión
+
+- **TP53:** Como el valor de p en el test de Chi-cuadrado es `r ifelse(chi_tp53$p.value < 0.05, "menor", "mayor o igual")` que 0,05, `r ifelse(chi_tp53$p.value < 0.05, "se rechaza", "no se rechaza")` H0.
+  Por tanto, `r ifelse(chi_tp53$p.value < 0.05, "existe", "no existe")` una asociación estadísticamente significativa entre las mutaciones de TP53 y el subtipo molecular. Se confirma la hipótesis planteada y la mayor presencia de mutación del gen TP53 en los subtipos Basal-like y Her2.
+
+- **PIK3CA:** Como el valor de p en el test de Chi-cuadrado es `r ifelse(chi_pik3ca$p.value < 0.05, "menor", "mayor o igual")` que 0,05, `r ifelse(chi_pik3ca$p.value < 0.05, "se rechaza", "no se rechaza")` H0.
+  Por tanto, `r ifelse(chi_pik3ca$p.value < 0.05, "existe", "no existe")` una asociación estadísticamente significativa entre las mutaciones de PIK3CA y el subtipo molecular. Se confirma la hipótesis planteada y la mayor presencia de mutación del gen PIK3CA en el subtipo Luminal A, aunque sin existir esta relación en Luminal B.
+
+---
 
 ## Hipótesis 4
 
@@ -1210,20 +1250,34 @@ ors
 
 **Se confirma la hipótesis**. Tanto el subtipo molecular agresivo (Basal/HER2) como un mayor tamaño y estadio avanzado reducen significativamente la supervivencia global e incrementan la mortalidad, actuando el tamaño y el estadio como los predictores independientes más robustos en el análisis multivariante.
 
-
+---
 
 # Conclusión General
 
-
+---
 
 # Justificación del uso de IA
 
+---
 
 # Reproducibilidad 
+
+---
 
 # Referencias bibliográficas
 
 [Enlace que nos ha ayudado a realizar las tablas interactivas](https://moodle.uco.es/m2627/pluginfile.php/244088/mod_resource/content/1/rmarkdown-2.0_CheatSheet.pdf)
+
+[Enlace que nos ha ayudado a cambiar el color de las líneas horizontales](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements) 
+
+[Enlace que nos ha ayudado a cambiar el color de las líneas de las tablas](https://pkg.yihui.org/rmarkdown-cookbook/kable)
+
+[Enlace que nos ha ayudado a cambiar valores de personalización con CSS](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values)
+
+
+
+
+
 
 
 
