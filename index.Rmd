@@ -34,8 +34,10 @@ knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
 <!-- Colores de títulos, líneas horizontales y líneas de las tablas -->
 
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@600;700&display=swap');
 h1, h2, h3, h4 {
   color: darkmagenta;
+  font-family: 'Lora', serif;
 }
 </style>
 
@@ -81,13 +83,13 @@ Comprender cómo se relacionan estas firmas de expresión génica y las mutacion
 # Materiales y métodos
 
 Para elaborar este informe, hemos empleado los datos del dataset de Kaggle proporcionado por el profesorado [@datos_kaggle].
-También se ha hecho uso de R [@R-base], junto con las librerías [@R-dplyr], [@R-ggplot2] y [@R-knitr].
+También se ha hecho uso de R [@R-base], junto con las librerías dplyr [@R-dplyr], ggplot2 [@R-ggplot2] y knitr [@R-knitr].
 
 En cuanto a métodos, hemos importado el dataset a RStudio con la función `read.csv()` y, a continuación, hemos seleccionado las **23** variables de nuestro interés con la función `select()`.
 Posteriormente, se han modificado distintas variables con las funciones `mutate()`, e `ifelse()`.
 Por último, se han planteado diferentes hipótesis que se han resuelto realizando análisis y test estadísticos, con funciones como `t.test()` para comparación de medias, `chisq.test()`para comprobar si existe relación entre dos variables categóricas y `glm()`para estimar la probabilidad de que ocurra cierto evento.
 
-```{r datos1, echo=TRUE}
+```{r datos1, echo=FALSE}
 
 Datos <- read.csv("METABRIC_RNA_Mutation.csv")
 
@@ -226,7 +228,7 @@ kable(
 
 #### Cálculo de la media y la mediana
 
-```{r}
+```{r medias}
 # Media de la edad
 media_edad <- mean(datos_seleccionados$edad, na.rm = TRUE)
 
@@ -242,7 +244,7 @@ mediana_edad
 
 
 
-```{r}
+```{r medias2}
 # Media del tamaño tumoral
 media_tumoral <- mean(datos_seleccionados$tamaño_tumoral, na.rm = TRUE)
 
@@ -862,7 +864,7 @@ library(dplyr)
 
 Variables <- data.frame(Variable = c("ID_paciente", "Subtipo", "tp53_mut", "pik3ca_mut"),
 
-Tipo = c("Identificadora", "Cualitativa nominal", "Cualitativa dicotómica", "Cualitativa dicotómica"),
+Tipo = c("Identificadora", "Cualitativa nominal", "Cualitativa binaria", "Cualitativa binaria"),
 
 Descripción = c("Identificador único de cada paciente.", "Clasificación del subtipo molecular del tumor.", "Presencia o ausencia de mutaciones en el gen TP53.", "Presencia o ausencia de mutaciones en el gen PIK3CA."))
 
@@ -1087,9 +1089,9 @@ Variables_H4 <- data.frame(
                "overall_survival", "tp53_mut"),
   
   Tipo = c("Cualitativa nominal", "Cuantitativa continua", "Cualitativa ordinal", 
-           "Cualitativa dicotómica", "Cualitativa dicotómica", 
-           "Cuantitativa continua", "Cualitativa dicotómica", 
-           "Cualitativa dicotómica"),
+           "Cualitativa binaria", "Cualitativa binaria", 
+           "Cuantitativa continua", "Cualitativa binaria", 
+           "Cualitativa binaria"),
   
   Descripción = c("Clasificación del subtipo molecular del tumor (PAM50).",
                   "Tamaño del tumor primario medido en milímetros (mm).",
@@ -1121,9 +1123,9 @@ datos_p4 <- Datos |>
                     ifelse(Subtipo %in% c("LumA", "LumB"), "Luminal", NA)),
     tamano_cat = ifelse(tumor_size > 20, "Grande (>20mm)", "Pequeño (<=20mm)"),
     estadio_cat = ifelse(tumor_stage %in% c(3, 4), "Avanzado (III-IV)", "Temprano (I-II)"),
-    chemotherapy = ifelse(chemotherapy == 0, "No", "Si")
-  )
-
+    chemotherapy = ifelse(chemotherapy == 0, "No", "Si"),
+    estadio_cat = ifelse(tumor_stage %in% c(3, 4), "Avanzado (III-IV)", "Temprano (I-II)"),
+    chemotherapy = ifelse(chemotherapy %in% c(0, "0", "No", "no"), "No", "Si"))
 ```
 
 ```{r t.test y chisq.test, echo=FALSE}
@@ -1141,7 +1143,7 @@ chi_subtipo <- chisq.test(tabla_subtipo)
 tabla_todos <- table(datos_p4$Subtipo, datos_p4$supervivencia_estado)
 chi_todos <- chisq.test(tabla_todos)
 
-tabla_estadio <- table(datos_p4$tumor_stage, datos_p4$supervivencia_estado)
+tabla_estadio <- table(datos_p4$estadio_cat, datos_p4$supervivencia_estado)
 chi_estadio <- chisq.test(tabla_estadio)
 
 tabla_tamano <- table(datos_p4$tamano_cat, datos_p4$supervivencia_estado)
@@ -1178,7 +1180,7 @@ knitr::kable(addmargins(tabla_estadio), caption = "Tabla 12. Estado vital según
 
 ### Representación gráfica
 
-```{r boxplots_supervivencia, fig.show="hold", out.width="50%", fig.height=8, warning=FALSE, message=FALSE, echo=FALSE, fig.cap= "Figura 5. Representación de la supervivencia en los pacientes según subtipo molecular, Basal/HER2 o Luminal, el estadio del tumor y el uso de quimioterapia."}
+```{r boxplots_supervivencia, fig.show="hold", out.width="50%", fig.height=6, warning=FALSE, message=FALSE, echo=FALSE, fig.cap= "Figura 5. Representación de la supervivencia en los pacientes según subtipo molecular, Basal/HER2 o Luminal, el estadio del tumor y el uso de quimioterapia."}
 library(ggplot2)
 
 ggplot(datos_p4, aes(x = Subtipo, y = overall_survival_months, fill = Subtipo))+
@@ -1228,16 +1230,23 @@ datos_modelo <- datos_p4 %>%
          !is.na(hormone_therapy),
          !is.na(tp53_estado))
 
-modelo_log <- glm(overall_survival ~ grupo_subtipo + tumor_size + tumor_stage +
-                    chemotherapy + hormone_therapy + tp53_estado,
+modelo_log <- glm(overall_survival ~ grupo_subtipo + tumor_size + tumor_stage + chemotherapy + hormone_therapy + tp53_estado,
                   data = datos_modelo,
                   family = binomial)
 
 ors <- exp(coef(modelo_log))
 pvals_glm <- summary(modelo_log)$coefficients[, 4]
 
-summary(modelo_log)
-ors
+tabla_glm <- data.frame(
+  Variable = c("Intercepto", "Subtipo Luminal (vs. Basal/HER2)", "Tamaño tumoral (mm)",
+               "Estadio tumoral", "Quimioterapia (Sí)", "Terapia hormonal (Sí)",
+               "TP53 Wild-Type (vs. Mutado)"),
+  Coeficiente = round(coef(modelo_log), 3),
+  OR = round(ors, 3),
+  p_valor = format.pval(pvals_glm, digits = 3)
+)
+
+knitr::kable(tabla_glm,row.names = FALSE,caption = "Tabla 13. Resultados del modelo de regresión logística multivariante sobre la supervivencia global.", col.names = c("Variable", "Coeficiente", "Odds Ratio (OR)", "p-valor"), align = "c")
 ```
 
 - El **tamaño tumoral** (*OR* = `r round(ors["tumor_size"], 3)`; *p* = `r format.pval(pvals_glm["tumor_size"], digits = 3)`) y el **estadio** (*OR* = `r round(ors["tumor_stage"], 3)`; *p* = `r format.pval(pvals_glm["tumor_stage"], digits = 3)`) se confirman como factores de riesgo independientes altamente significativos: a mayor tamaño y estadio, menor probabilidad de supervivencia.
