@@ -806,9 +806,6 @@ boxplot(gata3 ~ Subtipo,
         las = 2,
         col = "lightyellow")
 
-# Restaurar la configuración gráfica
-par(mfrow = c(1, 1))
-
 ```
 
 Los diagramas de cajas muestran perfiles de expresión diferenciados según el subtipo molecular.
